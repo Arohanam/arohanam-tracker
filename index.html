@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>அரோஹணம் · Daily Tracker</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#123C22">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="அரோஹணம்">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF6EC;
+    --ink:#2B2417;
+    --ink-soft:#6E6455;
+    --green:#1F5C34;
+    --green-deep:#123C22;
+    --gold:#B8863B;
+    --gold-bright:#E0AC4F;
+    --terracotta:#A64B3D;
+    --line:#E5DCC6;
+    --card:#FFFFFF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    display:flex;
+    justify-content:center;
+    padding:0 0 48px;
+    min-height:100vh;
+  }
+  .app{
+    width:100%;
+    max-width:460px;
+    padding:0 0 20px;
+  }
+
+  /* ===== HEADER / LADDER ===== */
+  .hero{
+    background:radial-gradient(120% 140% at 20% -10%, #2A7A45 0%, var(--green) 45%, var(--green-deep) 100%);
+    color:#F4EFDF;
+    padding:28px 22px 22px;
+    border-bottom-left-radius:28px;
+    border-bottom-right-radius:28px;
+    box-shadow:0 10px 26px rgba(18,60,34,.28);
+  }
+  .hero-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+  }
+  .brand h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:26px;
+    letter-spacing:.5px;
+  }
+  .brand p{
+    font-size:12.5px;
+    color:#CFE0D2;
+    margin-top:2px;
+  }
+  .streak{
+    text-align:right;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .streak .n{
+    font-size:22px;
+    font-weight:600;
+    color:var(--gold-bright);
+  }
+  .streak .l{
+    font-size:10px;
+    color:#CFE0D2;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+
+  .goal-line{
+    margin-top:18px;
+    font-size:13px;
+    color:#DCEADD;
+  }
+  .goal-line b{ color:#fff; font-weight:600; }
+
+  .ladder-wrap{
+    margin-top:16px;
+    position:relative;
+  }
+  svg{ width:100%; height:auto; display:block; overflow:visible; }
+  .rung-label{
+    font-family:'Fraunces',serif;
+    font-size:13px;
+    fill:#CFE0D2;
+    text-anchor:middle;
+  }
+  .rung-circle{
+    stroke:#4C8A62;
+    stroke-width:1.6;
+    fill:#1B4E2C;
+    transition:fill .35s ease, stroke .35s ease, filter .35s ease;
+  }
+  .rung-circle.done{
+    fill:var(--gold-bright);
+    stroke:var(--gold-bright);
+    filter:drop-shadow(0 0 6px rgba(224,172,79,.7));
+  }
+  .rung-circle.goal{
+    fill:none;
+    stroke:#4C8A62;
+    stroke-width:2;
+    stroke-dasharray:4 3;
+  }
+  .rung-circle.goal.done{
+    fill:var(--gold-bright);
+    stroke:var(--gold-bright);
+    stroke-dasharray:none;
+    filter:drop-shadow(0 0 10px rgba(224,172,79,.85));
+  }
+  .rung-path{
+    stroke:#3E7350;
+    stroke-width:1.4;
+    fill:none;
+    stroke-dasharray:2 4;
+  }
+
+  /* ===== CARDS ===== */
+  .card{
+    background:var(--card);
+    margin:16px 18px 0;
+    padding:18px;
+    border-radius:18px;
+    border:1px solid var(--line);
+  }
+  .card h3{
+    font-family:'Fraunces',serif;
+    font-size:16px;
+    font-weight:600;
+    color:var(--green-deep);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .card .sub{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:2px;
+    margin-bottom:4px;
+  }
+
+  /* Study stepper */
+  .stepper{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:12px;
+    background:var(--cream);
+    border-radius:14px;
+    padding:8px 10px;
+  }
+  .stepper button{
+    width:42px;height:42px;
+    border-radius:12px;
+    border:none;
+    background:var(--green);
+    color:#fff;
+    font-size:20px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .stepper button:active{ transform:scale(.94); }
+  .stepper .val{
+    font-family:'JetBrains Mono',monospace;
+    font-size:22px;
+    font-weight:600;
+    color:var(--green-deep);
+  }
+  .stepper .val span{
+    font-size:12px;
+    color:var(--ink-soft);
+    font-family:'Inter',sans-serif;
+    margin-left:4px;
+  }
+
+  /* Toggle row group */
+  .toggle-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:10px;
+    margin-top:6px;
+  }
+  .toggle{
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    padding:14px 8px;
+    text-align:center;
+    cursor:pointer;
+    transition:.2s;
+    user-select:none;
+  }
+  .toggle .emj{ font-size:22px; display:block; margin-bottom:6px; }
+  .toggle .ta{ font-size:12.5px; font-weight:600; }
+  .toggle .en{ font-size:10px; color:var(--ink-soft); }
+  .toggle.on{
+    background:linear-gradient(135deg,#FFF3DC,#FCE7BE);
+    border-color:var(--gold);
+  }
+  .toggle.on .ta{ color:var(--green-deep); }
+
+  /* sleep time */
+  input[type=time]{
+    width:100%;
+    margin-top:10px;
+    padding:13px 14px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    font-size:16px;
+    font-family:'JetBrains Mono',monospace;
+    background:var(--cream);
+    color:var(--ink);
+  }
+  input[type=time]:focus{ outline:none; border-color:var(--green); }
+
+  /* win textarea */
+  textarea{
+    width:100%;
+    margin-top:10px;
+    padding:13px 14px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    font-size:14.5px;
+    font-family:'Inter',sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    resize:vertical;
+    min-height:70px;
+  }
+  textarea:focus{ outline:none; border-color:var(--green); }
+
+  /* week strip */
+  .week{
+    display:flex;
+    justify-content:space-between;
+    margin-top:12px;
+  }
+  .week .d{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    font-size:10px;
+    color:var(--ink-soft);
+  }
+  .week .dot{
+    width:22px;height:22px;
+    border-radius:50%;
+    background:var(--cream);
+    border:1.5px solid var(--line);
+  }
+  .week .dot.filled{
+    background:var(--green);
+    border-color:var(--green);
+  }
+  .week .dot.today{
+    border-color:var(--gold);
+    border-width:2px;
+  }
+
+  /* save */
+  .save-wrap{ margin:20px 18px 0; }
+  button.save{
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:15px;
+    background:linear-gradient(135deg,var(--green-deep),var(--green));
+    color:#fff;
+    font-family:'Fraunces',serif;
+    font-size:16px;
+    font-weight:600;
+    letter-spacing:.3px;
+    cursor:pointer;
+    box-shadow:0 8px 18px rgba(31,92,52,.28);
+  }
+  button.save:active{ transform:scale(.98); }
+  #message{
+    text-align:center;
+    margin-top:10px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--green-deep);
+    min-height:18px;
+  }
+
+  /* ===== TABS ===== */
+  .tabs{
+    display:flex;
+    gap:8px;
+    margin:16px 18px 0;
+  }
+  .tab-btn{
+    flex:1;
+    padding:11px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    background:var(--card);
+    font-family:'Fraunces',serif;
+    font-size:14px;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    text-align:center;
+  }
+  .tab-btn.active{
+    background:var(--green-deep);
+    color:#fff;
+    border-color:var(--green-deep);
+  }
+
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  /* ===== EDIT BANNER ===== */
+  .edit-banner{
+    margin:16px 18px 0;
+    padding:11px 14px;
+    border-radius:12px;
+    background:#FFF3DC;
+    border:1.5px solid var(--gold);
+    font-size:12.5px;
+    color:var(--green-deep);
+    display:none;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+  .edit-banner button{
+    border:none;
+    background:none;
+    color:var(--terracotta);
+    font-weight:700;
+    font-size:12.5px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+
+  /* ===== REPORT ===== */
+  .report-stats{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+  }
+  .stat-box{
+    background:var(--cream);
+    border-radius:14px;
+    padding:12px 6px;
+    text-align:center;
+  }
+  .stat-box .n{
+    font-family:'JetBrains Mono',monospace;
+    font-size:19px;
+    font-weight:600;
+    color:var(--green-deep);
+  }
+  .stat-box .l{
+    font-size:9.5px;
+    color:var(--ink-soft);
+    margin-top:3px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+  }
+
+  .entry{
+    background:var(--cream);
+    border-radius:14px;
+    padding:12px 14px;
+    margin-top:10px;
+  }
+  .entry-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .entry-date{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:14px;
+    color:var(--green-deep);
+  }
+  .entry-actions{ display:flex; gap:4px; }
+  .entry-actions button{
+    border:none;
+    background:none;
+    font-size:15px;
+    cursor:pointer;
+    padding:4px 6px;
+  }
+  .entry-badges{
+    display:flex;
+    gap:6px;
+    margin-top:8px;
+    flex-wrap:wrap;
+  }
+  .badge{
+    font-size:10.5px;
+    background:#fff;
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+    padding:3px 8px;
+    border-radius:20px;
+  }
+  .badge.on{
+    background:#FCE7BE;
+    border-color:var(--gold);
+    color:var(--green-deep);
+    font-weight:600;
+  }
+  .entry-win{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:8px;
+    padding-top:8px;
+    border-top:1px dashed var(--line);
+  }
+  .empty-state{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13px;
+    padding:16px 0 4px;
+  }
+
+  /* best streak subtext in hero */
+  .streak .best{
+    font-size:9.5px;
+    color:var(--gold-bright);
+    margin-top:3px;
+    opacity:.9;
+  }
+
+  /* exam countdown */
+  .exam-line{
+    margin-top:10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12.5px;
+    color:#DCEADD;
+  }
+  .exam-line input[type=date]{
+    color-scheme:dark;
+    background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.25);
+    color:#fff;
+    border-radius:8px;
+    padding:4px 8px;
+    font-size:11.5px;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .exam-line #examCountdown{
+    font-weight:600;
+    color:var(--gold-bright);
+  }
+
+  /* daily quote */
+  .quote-line{
+    margin-top:10px;
+    font-size:12px;
+    font-style:italic;
+    color:#DCEADD;
+    opacity:.9;
+    line-height:1.5;
+  }
+
+  .today-pct-line{
+    margin-top:14px;
+    text-align:center;
+    font-size:13px;
+    color:#DCEADD;
+  }
+  .today-pct-line b{
+    color:var(--gold-bright);
+    font-family:'JetBrains Mono',monospace;
+    font-size:15px;
+  }
+
+  /* study target progress */
+  .target-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:14px;
+  }
+  .target-bar-wrap{
+    flex:1;
+    height:8px;
+    border-radius:6px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .target-bar{
+    height:100%;
+    width:0%;
+    border-radius:6px;
+    background:linear-gradient(90deg,var(--green),var(--gold-bright));
+    transition:width .3s ease;
+  }
+  .target-edit-btn{
+    border:none;
+    background:none;
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    white-space:nowrap;
+    cursor:pointer;
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  /* weekly trend chart */
+  .chart{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    height:110px;
+    margin-top:16px;
+    gap:6px;
+  }
+  .chart .bar-col{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-end;
+    height:100%;
+  }
+  .chart .bar-val{
+    font-size:9px;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .chart .bar{
+    width:100%;
+    max-width:26px;
+    min-height:3px;
+    border-radius:6px 6px 2px 2px;
+    background:var(--green);
+    transition:height .3s ease;
+  }
+  .chart .bar.target-hit{
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+  }
+  .chart .bar-day{
+    font-size:9px;
+    color:var(--ink-soft);
+    margin-top:6px;
+  }
+
+  .trend-tabs{
+    display:flex;
+    gap:6px;
+    margin-top:14px;
+    flex-wrap:wrap;
+  }
+  .trend-tab{
+    flex:1;
+    min-width:68px;
+    padding:8px 4px;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+    background:var(--cream);
+    font-size:10.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    text-align:center;
+  }
+  .trend-tab.active{
+    background:var(--green-deep);
+    color:#fff;
+    border-color:var(--green-deep);
+  }
+
+  /* backup / restore */
+  .backup-actions{
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+  }
+  .backup-btn{
+    flex:1;
+    padding:12px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    background:var(--cream);
+    font-weight:600;
+    font-size:13px;
+    color:var(--green-deep);
+    cursor:pointer;
+  }
+
+  /* calendar */
+  .cal-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .cal-header button{
+    border:none;
+    background:var(--cream);
+    width:34px;height:34px;
+    border-radius:10px;
+    font-size:18px;
+    color:var(--green-deep);
+    cursor:pointer;
+  }
+  .cal-header button:disabled{ opacity:.3; cursor:default; }
+  .cal-title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:15px;
+    color:var(--green-deep);
+  }
+  .cal-weekdays{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    margin-top:14px;
+    font-size:10px;
+    color:var(--ink-soft);
+    text-align:center;
+    text-transform:uppercase;
+  }
+  .cal-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:4px;
+    margin-top:8px;
+  }
+  .cal-cell{
+    aspect-ratio:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    border-radius:10px;
+    font-size:12px;
+    color:var(--ink);
+    cursor:pointer;
+    background:var(--cream);
+    gap:3px;
+  }
+  .cal-cell.empty{ visibility:hidden; cursor:default; }
+  .cal-cell.future{ color:var(--line); cursor:default; background:transparent; }
+  .cal-cell.today{ border:2px solid var(--gold); font-weight:700; }
+  .cal-cell .dot{ width:6px; height:6px; border-radius:50%; background:transparent; }
+  .cal-cell .dot.full{ background:var(--gold-bright); }
+  .cal-cell .dot.partial{ background:var(--green); }
+  .cal-legend{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    margin-top:14px;
+    font-size:10px;
+    color:var(--ink-soft);
+  }
+  .cal-legend .dot{
+    display:inline-block;
+    width:7px;height:7px;
+    border-radius:50%;
+    margin-right:4px;
+    vertical-align:middle;
+  }
+  .cal-legend .dot.full{ background:var(--gold-bright); }
+  .cal-legend .dot.partial{ background:var(--green); }
+  .cal-legend .dot.none{ background:var(--line); }
+
+  /* overall % + custom range */
+  .sub-inline{
+    font-size:10px;
+    font-weight:500;
+    color:var(--ink-soft);
+    display:block;
+    margin-top:2px;
+  }
+  .custom-range{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:16px;
+    flex-wrap:wrap;
+  }
+  .custom-range input[type=date]{
+    flex:1;
+    min-width:110px;
+    padding:10px;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    background:var(--cream);
+    color:var(--ink);
+  }
+  .custom-range span{ color:var(--ink-soft); font-size:12px; }
+  .calc-btn{
+    width:100%;
+    margin-top:10px;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background:var(--green);
+    color:#fff;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .custom-range-result{
+    margin-top:14px;
+    min-height:20px;
+  }
+  .custom-range-result .lbl{
+    display:block;
+    font-size:10px;
+    color:var(--ink-soft);
+    font-family:'Inter',sans-serif;
+    margin-top:2px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+  }
+
+  .entry-pct{
+    font-size:11px;
+    color:var(--gold);
+    margin-left:6px;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+  }
+
+  /* section-wise breakdown bars */
+  .breakdown-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:12px;
+  }
+  .breakdown-label{
+    width:76px;
+    flex-shrink:0;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .breakdown-bar-wrap{
+    flex:1;
+    height:8px;
+    border-radius:6px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .breakdown-bar{
+    height:100%;
+    border-radius:6px;
+    background:linear-gradient(90deg,var(--green),var(--gold-bright));
+    transition:width .3s ease;
+  }
+  .breakdown-val{
+    width:38px;
+    text-align:right;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    font-weight:600;
+    color:var(--green-deep);
+  }
+  .breakdown-row.overall{
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px dashed var(--line);
+  }
+  .breakdown-row.overall .breakdown-label{
+    font-weight:700;
+    color:var(--green-deep);
+  }
+  .breakdown-row.overall .breakdown-val{
+    font-size:14px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hero">
+    <div class="hero-top">
+      <div class="brand">
+        <h1>அரோஹணம்</h1>
+        <p>Silambarasan · <span id="todayDate"></span></p>
+      </div>
+      <div class="streak">
+        <div class="n" id="streakNum">0</div>
+        <div class="l">🔥 Streak</div>
+        <div class="best" id="bestStreakLine">🏅 Best 0</div>
+      </div>
+    </div>
+
+    <div class="goal-line">தினமும் ஏழு படிகள் ஏறு → <b>Government Teacher</b> இலக்கை தொடு</div>
+
+    <div class="exam-line">
+      🎯 <input type="date" id="examDateInput" onchange="setExamDate()">
+      <span id="examCountdown"></span>
+    </div>
+
+    <div class="quote-line" id="quoteLine"></div>
+
+    <div class="ladder-wrap">
+      <svg viewBox="0 0 340 130">
+        <path class="rung-path" d="M20,110 L62,97 L106,84 L149,71 L191,59 L234,46 L277,33 L320,20"></path>
+
+        <text class="rung-label" x="20" y="128">Sa</text>
+        <circle class="rung-circle done" id="note0" cx="20" cy="110" r="9"></circle>
+
+        <text class="rung-label" x="62" y="128">Ri</text>
+        <circle class="rung-circle" id="note1" cx="62" cy="97" r="9"></circle>
+
+        <text class="rung-label" x="106" y="128">Ga</text>
+        <circle class="rung-circle" id="note2" cx="106" cy="84" r="9"></circle>
+
+        <text class="rung-label" x="149" y="128">Ma</text>
+        <circle class="rung-circle" id="note3" cx="149" cy="71" r="9"></circle>
+
+        <text class="rung-label" x="191" y="128">Pa</text>
+        <circle class="rung-circle" id="note4" cx="191" cy="59" r="9"></circle>
+
+        <text class="rung-label" x="234" y="128">Da</text>
+        <circle class="rung-circle" id="note5" cx="234" cy="46" r="9"></circle>
+
+        <text class="rung-label" x="277" y="128">Ni</text>
+        <circle class="rung-circle" id="note6" cx="277" cy="33" r="9"></circle>
+
+        <text class="rung-label" x="320" y="14" fill="#E0AC4F">Sa'</text>
+        <circle class="rung-circle goal" id="note7" cx="320" cy="20" r="10"></circle>
+      </svg>
+    </div>
+
+    <div class="today-pct-line">இன்றைய Completion: <b id="todayPctVal">0%</b></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab-btn active" id="tabTodayBtn" onclick="switchTab('today')">📝 இன்று</div>
+    <div class="tab-btn" id="tabCalendarBtn" onclick="switchTab('calendar')">📅 Calendar</div>
+    <div class="tab-btn" id="tabReportBtn" onclick="switchTab('report')">📊 அறிக்கை</div>
+  </div>
+
+  <div class="edit-banner" id="editBanner">
+    <span id="editBannerText"></span>
+    <button onclick="cancelEdit()">✕ Cancel</button>
+  </div>
+
+  <div class="view active" id="view-today">
+
+  <!-- Study -->
+  <div class="card">
+    <h3>📖 படிப்பு நேரம் <span style="font-size:11px;font-weight:500;color:var(--ink-soft)">(Study Hours)</span></h3>
+    <div class="sub">Government Teacher தேர்வுக்கான இன்றைய படிப்பு</div>
+    <div class="stepper">
+      <button onclick="stepStudy(-0.5)">–</button>
+      <div class="val"><span id="studyVal">0</span><span>hrs</span></div>
+      <button onclick="stepStudy(0.5)">+</button>
+    </div>
+    <div class="target-row">
+      <div class="target-bar-wrap"><div class="target-bar" id="targetBar"></div></div>
+      <button class="target-edit-btn" onclick="editTarget()" id="targetLabel">🎯 3 hrs</button>
+    </div>
+  </div>
+
+  <!-- Toggles -->
+  <div class="card">
+    <h3>✅ இன்றைய நல்வாழ்வு <span style="font-size:11px;font-weight:500;color:var(--ink-soft)">(Daily Habits)</span></h3>
+    <div class="toggle-grid">
+      <div class="toggle" id="tg-wellbeing" onclick="toggle('wellbeing')">
+        <span class="emj">🧘</span>
+        <div class="ta">ஆரோக்கியம்</div>
+        <div class="en">Wellbeing</div>
+      </div>
+      <div class="toggle" id="tg-fitness" onclick="toggle('fitness')">
+        <span class="emj">💪</span>
+        <div class="ta">உடற்பயிற்சி</div>
+        <div class="en">Fitness</div>
+      </div>
+      <div class="toggle" id="tg-sunlight" onclick="toggle('sunlight')">
+        <span class="emj">☀️</span>
+        <div class="ta">வெயில்</div>
+        <div class="en">Sunlight</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sleep -->
+  <div class="card">
+    <h3>🌙 தூக்க நேரம் <span style="font-size:11px;font-weight:500;color:var(--ink-soft)">(Sleep Time)</span></h3>
+    <input type="time" id="sleep" oninput="recalc()">
+  </div>
+
+  <!-- Win -->
+  <div class="card">
+    <h3>🏆 இன்றைய வெற்றி <span style="font-size:11px;font-weight:500;color:var(--ink-soft)">(Today's Win)</span></h3>
+    <textarea id="win" placeholder="இன்றைய சிறிய வெற்றி என்ன?" oninput="recalc()"></textarea>
+  </div>
+
+  <!-- Week strip -->
+  <div class="card">
+    <h3>📅 இந்த வாரம் <span style="font-size:11px;font-weight:500;color:var(--ink-soft)">(This Week)</span></h3>
+    <div class="week" id="weekStrip"></div>
+  </div>
+
+  <div class="save-wrap">
+    <button class="save" id="saveBtn" onclick="saveDay()">இன்றைய பதிவை சேமி · Save Today</button>
+    <div id="message"></div>
+  </div>
+
+  </div><!-- /view-today -->
+
+  <div class="view" id="view-calendar">
+    <div class="card">
+      <div class="cal-header">
+        <button onclick="changeMonth(-1)">‹</button>
+        <div class="cal-title" id="calTitle"></div>
+        <button onclick="changeMonth(1)" id="calNextBtn">›</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>ஞா</span><span>தி</span><span>செ</span><span>பு</span><span>வி</span><span>வெ</span><span>ச</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend">
+        <span><i class="dot full"></i>முழு நாள்</span>
+        <span><i class="dot partial"></i>Partial</span>
+        <span><i class="dot none"></i>பதிவு இல்லை</span>
+      </div>
+      <div class="sub" style="margin-top:14px;text-align:center;">எந்த தேதியையும் தட்டி entry போடலாம் / edit பண்ணலாம்</div>
+    </div>
+  </div><!-- /view-calendar -->
+
+  <div class="view" id="view-report">
+
+    <div class="card">
+      <h3>📊 சுருக்கம் <span style="font-size:11px;font-weight:500;color:var(--ink-soft)">(Summary)</span></h3>
+      <div class="report-stats">
+        <div class="stat-box">
+          <div class="n" id="statTotalDays">0</div>
+          <div class="l">Total Days</div>
+        </div>
+        <div class="stat-box">
+          <div class="n" id="statAvgStudy">0</div>
+          <div class="l">Avg Study/hrs</div>
+        </div>
+        <div class="stat-box">
+          <div class="n" id="statCompletion">0%</div>
+          <div class="l">Full Days</div>
+        </div>
+        <div class="stat-box">
+          <div class="n" id="statBestStreak">0</div>
+          <div class="l">🏅 Best Streak</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📊 இன்றைய பிரிவு வாரியாக <span class="sub-inline">(Today's Section-wise Breakdown)</span></h3>
+      <div id="todayBreakdown"></div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Overall Completion %
+        <span class="sub-inline">Study · Habits · Sleep · Win — ஒவ்வொண்ணும் 25%</span>
+      </h3>
+      <div class="report-stats" style="margin-top:12px;">
+        <div class="stat-box">
+          <div class="n" id="statWeekPct">0%</div>
+          <div class="l">இந்த வாரம்</div>
+        </div>
+        <div class="stat-box">
+          <div class="n" id="statMonthPct">0%</div>
+          <div class="l">இந்த மாதம்</div>
+        </div>
+      </div>
+
+      <div class="sub" style="margin-top:16px;">Custom Date Range</div>
+      <div class="custom-range">
+        <input type="date" id="rangeFrom">
+        <span>→</span>
+        <input type="date" id="rangeTo">
+      </div>
+      <button class="calc-btn" onclick="calcCustomRange()">Calculate</button>
+      <div class="custom-range-result" id="rangeResult"></div>
+    </div>
+
+    <div class="card">
+      <h3>📈 வார போக்கு <span style="font-size:11px;font-weight:500;color:var(--ink-soft)">(Weekly Trend)</span></h3>
+      <div class="trend-tabs" id="trendTabs">
+        <button class="trend-tab active" data-metric="study" onclick="switchTrendMetric('study')">📖 Study</button>
+        <button class="trend-tab" data-metric="habits" onclick="switchTrendMetric('habits')">✅ Habits</button>
+        <button class="trend-tab" data-metric="sleep" onclick="switchTrendMetric('sleep')">🌙 Sleep</button>
+        <button class="trend-tab" data-metric="win" onclick="switchTrendMetric('win')">🏆 Win</button>
+      </div>
+      <div class="chart" id="trendChart"></div>
+    </div>
+
+    <div class="card">
+      <h3>🗂️ எல்லா பதிவுகளும் <span style="font-size:11px;font-weight:500;color:var(--ink-soft)">(All Entries)</span></h3>
+      <div id="entriesList"></div>
+    </div>
+
+    <div class="card">
+      <h3>💾 Backup & Restore</h3>
+      <div class="sub">Data browser-ல மட்டும் இருக்கும். Phone மாத்தினா / cache clear பண்ணுனா போயிடும் — இதை download பண்ணி வையுங்க.</div>
+      <div class="backup-actions">
+        <button class="backup-btn" onclick="exportData()">⬇️ Export</button>
+        <button class="backup-btn" onclick="document.getElementById('importFile').click()">⬆️ Import</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+    </div>
+
+  </div><!-- /view-report -->
+
+</div>
+
+<script>
+const STORE_KEY = "AROHANAM_TRACKER_V1";
+const SETTINGS_KEY = "AROHANAM_SETTINGS_V1";
+let state = { study:0, wellbeing:false, fitness:false, sunlight:false, sleep:"", win:"" };
+let selectedDate = null; // date currently loaded in the form (defaults to today)
+let calendarMonth = new Date(); calendarMonth.setDate(1);
+
+const QUOTES = [
+  "இன்று படிச்சது தான் நாளைய Government Teacher.",
+  "சின்ன படி, பெரிய இலக்கு.",
+  "120+ ஒரு நாளைக்கு வராது, ஒவ்வொரு நாளும் வரும்.",
+  "Consistency தான் Confidence-ஐ உருவாக்கும்.",
+  "நீ நிறுத்தாத வரைக்கும், நீ தோற்கவே இல்லை.",
+  "இன்றைய 1 மணி நேரம் = நாளைய Interview Call.",
+  "தேர்வு தேதி நெருங்குது, momentum-ஐ விடாதே.",
+  "சோர்வா இருந்தாலும், 30 நிமிடம் தொடர்ந்து படி.",
+  "உன் போட்டியாளர் இப்போ ஓய்வெடுக்கலாம் — நீ படி.",
+  "ஒவ்வொரு swara-வும் Sa'-வை நோக்கி ஒரு படி."
+];
+
+function todayKey(d = new Date()){
+  return d.toISOString().slice(0,10);
+}
+
+function formatDateLabel(dateKeyStr){
+  const d = new Date(dateKeyStr + 'T00:00:00');
+  return d.toLocaleDateString('ta-IN', { day:'numeric', month:'short', year:'numeric' });
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.innerText = str;
+  return div.innerHTML;
+}
+
+function loadSettings(){
+  try{ return { studyTarget:3, examDate:"", ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) }; }
+  catch(e){ return { studyTarget:3, examDate:"" }; }
+}
+function saveSettings(s){
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+}
+
+function loadHistory(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch(e){ return {}; }
+}
+function saveHistory(h){
+  localStorage.setItem(STORE_KEY, JSON.stringify(h));
+}
+
+function stepStudy(delta){
+  state.study = Math.max(0, Math.round((state.study + delta) * 2) / 2);
+  document.getElementById('studyVal').innerText = state.study;
+  updateTargetUI();
+  recalc();
+}
+
+function updateTargetUI(){
+  const settings = loadSettings();
+  const target = Number(settings.studyTarget) || 3;
+  const pct = Math.min(100, (state.study / target) * 100);
+  document.getElementById('targetBar').style.width = pct + '%';
+  document.getElementById('targetLabel').innerText = (state.study >= target ? '✅ ' : '🎯 ') + target + ' hrs target';
+}
+
+function editTarget(){
+  const settings = loadSettings();
+  const input = prompt('இன்றைய Study Target (hours):', settings.studyTarget || 3);
+  if(input === null) return;
+  const val = parseFloat(input);
+  if(isNaN(val) || val <= 0) return;
+  settings.studyTarget = val;
+  saveSettings(settings);
+  updateTargetUI();
+}
+
+function setExamDate(){
+  const val = document.getElementById('examDateInput').value;
+  const settings = loadSettings();
+  settings.examDate = val;
+  saveSettings(settings);
+  renderExamCountdown();
+}
+
+function renderExamCountdown(){
+  const settings = loadSettings();
+  document.getElementById('examDateInput').value = settings.examDate || '';
+  const el = document.getElementById('examCountdown');
+  if(!settings.examDate){
+    el.innerText = '· தேர்வு தேதி set பண்ணுங்க';
+    return;
+  }
+  const exam = new Date(settings.examDate + 'T00:00:00');
+  const today = new Date(todayKey() + 'T00:00:00');
+  const days = Math.round((exam - today) / 86400000);
+  if(days > 0) el.innerText = '· இன்னும் ' + days + ' நாட்கள் மீதம்';
+  else if(days === 0) el.innerText = '· இன்று தேர்வு! All the best 🎉';
+  else el.innerText = '· தேர்வு முடிந்தது';
+}
+
+function renderQuote(){
+  const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+  document.getElementById('quoteLine').innerText = '“' + QUOTES[dayOfYear % QUOTES.length] + '”';
+}
+
+function computeBestStreak(history){
+  const keys = Object.keys(history).sort();
+  let best = 0, run = 0, prev = null;
+  keys.forEach(k => {
+    if(prev){
+      const diff = Math.round((new Date(k) - new Date(prev)) / 86400000);
+      run = diff === 1 ? run + 1 : 1;
+    } else {
+      run = 1;
+    }
+    best = Math.max(best, run);
+    prev = k;
+  });
+  return best;
+}
+
+let currentTrendMetric = 'study';
+
+function getMetricValue(entry, metric){
+  if(!entry) return 0;
+  if(metric === 'study') return Number(entry.study) || 0;
+  const scores = calcSectionScores(entry);
+  return scores[metric] || 0;
+}
+
+function switchTrendMetric(metric){
+  currentTrendMetric = metric;
+  document.querySelectorAll('.trend-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.metric === metric);
+  });
+  renderTrendChart(loadHistory(), metric);
+}
+
+function renderTrendChart(history, metric){
+  metric = metric || currentTrendMetric;
+  const settings = loadSettings();
+  const target = metric === 'study' ? (Number(settings.studyTarget) || 3) : 100;
+
+  const days = [];
+  for(let i = 6; i >= 0; i--){
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = todayKey(d);
+    const val = getMetricValue(history[key], metric);
+    days.push({ key, val, label: ["ஞா","தி","செ","பு","வி","வெ","ச"][d.getDay()] });
+  }
+
+  const maxVal = metric === 'study' ? Math.max(target, ...days.map(x => x.val), 1) : 100;
+  const chart = document.getElementById('trendChart');
+  chart.innerHTML = days.map(d => `
+    <div class="bar-col">
+      <div class="bar-val">${d.val > 0 ? d.val : ''}</div>
+      <div class="bar ${d.val >= target ? 'target-hit' : ''}" style="height:${(d.val / maxVal) * 100}%"></div>
+      <div class="bar-day">${d.label}</div>
+    </div>`).join('');
+}
+
+function exportData(){
+  const payload = {
+    history: loadHistory(),
+    settings: loadSettings(),
+    exportedAt: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'arohanam-backup-' + todayKey() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      if(!confirm('இப்போ இருக்கும் data-ஐ மாற்றி இந்த backup-ஐ restore பண்ணவா?')) return;
+      saveHistory(data.history || {});
+      saveSettings(data.settings || { studyTarget:3, examDate:'' });
+      location.reload();
+    } catch(e){
+      alert('இந்த file படிக்க முடியல. சரியான backup JSON file-ஆ select பண்ணுங்க.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function toggle(key){
+  state[key] = !state[key];
+  document.getElementById('tg-' + key).classList.toggle('on', state[key]);
+  recalc();
+}
+
+function calcSectionScores(entry){
+  if(!entry) return { study:0, habits:0, sleep:0, win:0, overall:0 };
+
+  const settings = loadSettings();
+  const target = Number(settings.studyTarget) || 3;
+
+  const study = Math.round(Math.min(100, ((Number(entry.study) || 0) / target) * 100));
+
+  const habitsDone = [entry.wellbeing, entry.fitness, entry.sunlight].filter(Boolean).length;
+  const habits = Math.round((habitsDone / 3) * 100);
+
+  const sleep = entry.sleep ? 100 : 0;
+  const win = (entry.win && entry.win.trim()) ? 100 : 0;
+
+  const overall = Math.round((study + habits + sleep + win) / 4);
+
+  return { study, habits, sleep, win, overall };
+}
+
+function calcDayPercent(entry){
+  return calcSectionScores(entry).overall;
+}
+
+function calcRangeBreakdown(history, startKey, endKey){
+  const sums = { study:0, habits:0, sleep:0, win:0, overall:0 };
+  let count = 0;
+  let d = new Date(startKey + 'T00:00:00');
+  const end = new Date(endKey + 'T00:00:00');
+  if(isNaN(d) || isNaN(end) || d > end) return sums;
+
+  while(d <= end){
+    const key = todayKey(d);
+    const s = calcSectionScores(history[key]);
+    sums.study += s.study;
+    sums.habits += s.habits;
+    sums.sleep += s.sleep;
+    sums.win += s.win;
+    sums.overall += s.overall;
+    count++;
+    d.setDate(d.getDate() + 1);
+  }
+
+  if(count){
+    sums.study = Math.round(sums.study / count);
+    sums.habits = Math.round(sums.habits / count);
+    sums.sleep = Math.round(sums.sleep / count);
+    sums.win = Math.round(sums.win / count);
+    sums.overall = Math.round(sums.overall / count);
+  }
+  return sums;
+}
+
+function calcRangePercent(history, startKey, endKey){
+  return calcRangeBreakdown(history, startKey, endKey).overall;
+}
+
+function breakdownRowsHTML(scores){
+  const rows = [
+    ['📖 Study', scores.study],
+    ['✅ Habits', scores.habits],
+    ['🌙 Sleep', scores.sleep],
+    ['🏆 Win', scores.win]
+  ];
+  let html = rows.map(([label, val]) => `
+    <div class="breakdown-row">
+      <div class="breakdown-label">${label}</div>
+      <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:${val}%"></div></div>
+      <div class="breakdown-val">${val}%</div>
+    </div>`).join('');
+  html += `
+    <div class="breakdown-row overall">
+      <div class="breakdown-label">🎯 Overall</div>
+      <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:${scores.overall}%"></div></div>
+      <div class="breakdown-val">${scores.overall}%</div>
+    </div>`;
+  return html;
+}
+
+function renderTodayBreakdown(){
+  const el = document.getElementById('todayBreakdown');
+  if(el) el.innerHTML = breakdownRowsHTML(calcSectionScores(state));
+}
+
+function updateOverallPercents(history){
+  const today = new Date();
+
+  const weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - 6);
+  document.getElementById('statWeekPct').innerText = calcRangeBreakdown(history, todayKey(weekStart), todayKey(today)).overall + '%';
+
+  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  document.getElementById('statMonthPct').innerText = calcRangeBreakdown(history, todayKey(monthStart), todayKey(today)).overall + '%';
+}
+
+function calcCustomRange(){
+  const from = document.getElementById('rangeFrom').value;
+  const to = document.getElementById('rangeTo').value;
+  const result = document.getElementById('rangeResult');
+
+  if(!from || !to){
+    result.innerHTML = '<div class="sub" style="text-align:center;">இரண்டு தேதிகளையும் select பண்ணுங்க</div>';
+    return;
+  }
+  if(from > to){
+    result.innerHTML = '<div class="sub" style="text-align:center;color:var(--terracotta);">From date, To date-க்கு முன்னாடி இருக்கணும்</div>';
+    return;
+  }
+
+  const breakdown = calcRangeBreakdown(loadHistory(), from, to);
+  result.innerHTML =
+    '<div class="sub" style="text-align:center;margin-bottom:2px;">' + formatDateLabel(from) + ' → ' + formatDateLabel(to) + '</div>' +
+    breakdownRowsHTML(breakdown);
+}
+
+function recalc(){
+  state.sleep = document.getElementById('sleep').value;
+  state.win = document.getElementById('win').value;
+
+  const flags = [
+    state.study > 0,
+    state.wellbeing,
+    state.fitness,
+    state.sunlight,
+    state.sleep !== "",
+    state.win.trim() !== ""
+  ];
+
+  flags.forEach((done, i) => {
+    document.getElementById('note' + (i+1)).classList.toggle('done', done);
+  });
+
+  const allDone = flags.every(Boolean);
+  document.getElementById('note7').classList.toggle('done', allDone);
+
+  document.getElementById('todayPctVal').innerText = calcDayPercent(state) + '%';
+  renderTodayBreakdown();
+}
+
+function saveDay(){
+  const history = loadHistory();
+  const key = selectedDate;
+  history[key] = { ...state };
+  saveHistory(history);
+
+  const isToday = key === todayKey();
+  document.getElementById('message').innerText = isToday
+    ? "✅ இன்று பதிவு சேமிக்கப்பட்டது"
+    : "✅ " + formatDateLabel(key) + " பதிவு புதுப்பிக்கப்பட்டது";
+  setTimeout(() => document.getElementById('message').innerText = "", 2500);
+
+  renderStreak(history);
+  renderWeek(history);
+  renderReport(history);
+
+  if(!isToday){
+    // after editing a past day, drop back to today's form
+    cancelEdit();
+  }
+}
+
+function loadEntryIntoForm(dateKey, historyArg){
+  const history = historyArg || loadHistory();
+  selectedDate = dateKey;
+  state = { study:0, wellbeing:false, fitness:false, sunlight:false, sleep:"", win:"" };
+  if(history[dateKey]) state = { ...state, ...history[dateKey] };
+
+  document.getElementById('studyVal').innerText = state.study;
+  document.getElementById('sleep').value = state.sleep || "";
+  document.getElementById('win').value = state.win || "";
+  ['wellbeing','fitness','sunlight'].forEach(k => {
+    document.getElementById('tg-' + k).classList.toggle('on', !!state[k]);
+  });
+
+  const isToday = dateKey === todayKey();
+  document.getElementById('saveBtn').innerText = isToday
+    ? "இன்றைய பதிவை சேமி · Save Today"
+    : "மாற்றத்தை சேமி · Update " + formatDateLabel(dateKey);
+
+  updateTargetUI();
+  recalc();
+}
+
+function switchTab(tab){
+  document.getElementById('view-today').classList.toggle('active', tab === 'today');
+  document.getElementById('view-calendar').classList.toggle('active', tab === 'calendar');
+  document.getElementById('view-report').classList.toggle('active', tab === 'report');
+  document.getElementById('tabTodayBtn').classList.toggle('active', tab === 'today');
+  document.getElementById('tabCalendarBtn').classList.toggle('active', tab === 'calendar');
+  document.getElementById('tabReportBtn').classList.toggle('active', tab === 'report');
+  if(tab === 'report') renderReport(loadHistory());
+  if(tab === 'calendar') renderCalendar();
+}
+
+function editEntry(dateKey){
+  const history = loadHistory();
+  const hasEntry = !!history[dateKey];
+  loadEntryIntoForm(dateKey, history);
+  document.getElementById('editBanner').style.display = 'flex';
+  document.getElementById('editBannerText').innerText = hasEntry
+    ? '✏️ ' + formatDateLabel(dateKey) + ' பதிவை edit பண்றீங்க'
+    : '➕ ' + formatDateLabel(dateKey) + '-க்கு புதிய பதிவு போடுறீங்க';
+  switchTab('today');
+}
+
+function changeMonth(delta){
+  const now = new Date();
+  const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const next = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + delta, 1);
+  if(next > currentMonthStart) return;
+  calendarMonth = next;
+  renderCalendar();
+}
+
+function renderCalendar(){
+  const history = loadHistory();
+  const year = calendarMonth.getFullYear();
+  const month = calendarMonth.getMonth();
+
+  document.getElementById('calTitle').innerText = calendarMonth.toLocaleDateString('ta-IN', { month:'long', year:'numeric' });
+
+  const now = new Date();
+  const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
+  document.getElementById('calNextBtn').disabled = isCurrentMonth;
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const todayStr = todayKey();
+
+  let html = '';
+  for(let i = 0; i < firstDay; i++){
+    html += '<div class="cal-cell empty"></div>';
+  }
+  for(let day = 1; day <= daysInMonth; day++){
+    const d = new Date(year, month, day);
+    const key = todayKey(d);
+    const isFuture = key > todayStr;
+    const isToday = key === todayStr;
+
+    let dotClass = 'none';
+    if(history[key]){
+      const e = history[key];
+      const flags = [e.study > 0, e.wellbeing, e.fitness, e.sunlight, !!e.sleep, !!(e.win && e.win.trim())];
+      dotClass = flags.every(Boolean) ? 'full' : 'partial';
+    }
+
+    const classes = ['cal-cell'];
+    if(isFuture) classes.push('future');
+    if(isToday) classes.push('today');
+
+    html += `<div class="${classes.join(' ')}" ${isFuture ? '' : `onclick="editEntry('${key}')"`}>
+      <span>${day}</span>
+      <span class="dot ${dotClass}"></span>
+    </div>`;
+  }
+
+  document.getElementById('calGrid').innerHTML = html;
+}
+
+function cancelEdit(){
+  document.getElementById('editBanner').style.display = 'none';
+  loadEntryIntoForm(todayKey());
+}
+
+function deleteEntry(dateKey){
+  if(!confirm(formatDateLabel(dateKey) + ' பதிவை நீக்கவா? (Delete this entry?)')) return;
+  const history = loadHistory();
+  delete history[dateKey];
+  saveHistory(history);
+
+  if(selectedDate === dateKey) cancelEdit();
+
+  renderStreak(history);
+  renderWeek(history);
+  renderReport(history);
+}
+
+function renderReport(historyArg){
+  const history = historyArg || loadHistory();
+  const keys = Object.keys(history).sort().reverse();
+
+  let studySum = 0, fullDays = 0;
+  keys.forEach(k => {
+    const e = history[k];
+    studySum += Number(e.study) || 0;
+    const flags = [e.study > 0, e.wellbeing, e.fitness, e.sunlight, !!e.sleep, !!(e.win && e.win.trim())];
+    if(flags.every(Boolean)) fullDays++;
+  });
+
+  document.getElementById('statTotalDays').innerText = keys.length;
+  document.getElementById('statAvgStudy').innerText = keys.length ? (studySum / keys.length).toFixed(1) : 0;
+  document.getElementById('statCompletion').innerText = keys.length ? Math.round((fullDays / keys.length) * 100) + '%' : '0%';
+  document.getElementById('statBestStreak').innerText = computeBestStreak(history);
+
+  renderTrendChart(history);
+  updateOverallPercents(history);
+  renderTodayBreakdown();
+
+  const list = document.getElementById('entriesList');
+  if(!keys.length){
+    list.innerHTML = '<div class="empty-state">இன்னும் பதிவு இல்லை · No entries yet</div>';
+    return;
+  }
+
+  const badge = (on, txt) => `<span class="badge ${on ? 'on' : ''}">${txt}</span>`;
+
+  list.innerHTML = keys.map(k => {
+    const e = history[k];
+    return `
+      <div class="entry">
+        <div class="entry-top">
+          <div class="entry-date">${formatDateLabel(k)} <span class="entry-pct">${calcDayPercent(e)}%</span></div>
+          <div class="entry-actions">
+            <button onclick="editEntry('${k}')" title="Edit">✏️</button>
+            <button onclick="deleteEntry('${k}')" title="Delete">🗑️</button>
+          </div>
+        </div>
+        <div class="entry-badges">
+          ${badge(e.study > 0, '📖 ' + (e.study || 0) + 'hrs')}
+          ${badge(!!e.wellbeing, '🧘 Wellbeing')}
+          ${badge(!!e.fitness, '💪 Fitness')}
+          ${badge(!!e.sunlight, '☀️ Sunlight')}
+          ${badge(!!e.sleep, '🌙 ' + (e.sleep || '--'))}
+        </div>
+        ${e.win && e.win.trim() ? `<div class="entry-win">🏆 ${escapeHtml(e.win)}</div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+function renderStreak(history){
+  let count = 0;
+  let d = new Date();
+  // count backwards from today; today counts if saved
+  while(true){
+    const key = todayKey(d);
+    if(history[key]){
+      count++;
+      d.setDate(d.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  document.getElementById('streakNum').innerText = count;
+  document.getElementById('bestStreakLine').innerText = '🏅 Best ' + Math.max(count, computeBestStreak(history));
+}
+
+function renderWeek(history){
+  const strip = document.getElementById('weekStrip');
+  strip.innerHTML = "";
+  const labels = ["ஞா","தி","செ","பு","வி","வெ","ச"];
+  const today = new Date();
+  for(let i = 6; i >= 0; i--){
+    const d = new Date();
+    d.setDate(today.getDate() - i);
+    const key = todayKey(d);
+    const filled = !!history[key];
+    const isToday = key === todayKey(today);
+    const wrap = document.createElement('div');
+    wrap.className = 'd';
+    wrap.innerHTML = `<div class="dot ${filled ? 'filled' : ''} ${isToday ? 'today' : ''}"></div><div>${labels[d.getDay()]}</div>`;
+    strip.appendChild(wrap);
+  }
+}
+
+function init(){
+  const history = loadHistory();
+
+  document.getElementById('todayDate').innerText = new Date().toLocaleDateString('ta-IN', { day:'numeric', month:'short' });
+
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 6);
+  document.getElementById('rangeFrom').value = todayKey(weekAgo);
+  document.getElementById('rangeTo').value = todayKey();
+  document.getElementById('rangeFrom').max = todayKey();
+  document.getElementById('rangeTo').max = todayKey();
+
+  renderQuote();
+  renderExamCountdown();
+  loadEntryIntoForm(todayKey(), history);
+  renderStreak(history);
+  renderWeek(history);
+  renderReport(history);
+}
+
+init();
+</script>
+</body>
+</html>
