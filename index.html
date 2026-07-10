@@ -477,6 +477,18 @@
     line-height:1.5;
   }
 
+  .today-pct-line{
+    margin-top:14px;
+    text-align:center;
+    font-size:13px;
+    color:#DCEADD;
+  }
+  .today-pct-line b{
+    color:var(--gold-bright);
+    font-family:'JetBrains Mono',monospace;
+    font-size:15px;
+  }
+
   /* study target progress */
   .target-row{
     display:flex;
@@ -547,6 +559,31 @@
     font-size:9px;
     color:var(--ink-soft);
     margin-top:6px;
+  }
+
+  .trend-tabs{
+    display:flex;
+    gap:6px;
+    margin-top:14px;
+    flex-wrap:wrap;
+  }
+  .trend-tab{
+    flex:1;
+    min-width:68px;
+    padding:8px 4px;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+    background:var(--cream);
+    font-size:10.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    text-align:center;
+  }
+  .trend-tab.active{
+    background:var(--green-deep);
+    color:#fff;
+    border-color:var(--green-deep);
   }
 
   /* backup / restore */
@@ -641,6 +678,114 @@
   .cal-legend .dot.full{ background:var(--gold-bright); }
   .cal-legend .dot.partial{ background:var(--green); }
   .cal-legend .dot.none{ background:var(--line); }
+
+  /* overall % + custom range */
+  .sub-inline{
+    font-size:10px;
+    font-weight:500;
+    color:var(--ink-soft);
+    display:block;
+    margin-top:2px;
+  }
+  .custom-range{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:16px;
+    flex-wrap:wrap;
+  }
+  .custom-range input[type=date]{
+    flex:1;
+    min-width:110px;
+    padding:10px;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    background:var(--cream);
+    color:var(--ink);
+  }
+  .custom-range span{ color:var(--ink-soft); font-size:12px; }
+  .calc-btn{
+    width:100%;
+    margin-top:10px;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background:var(--green);
+    color:#fff;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .custom-range-result{
+    margin-top:14px;
+    min-height:20px;
+  }
+  .custom-range-result .lbl{
+    display:block;
+    font-size:10px;
+    color:var(--ink-soft);
+    font-family:'Inter',sans-serif;
+    margin-top:2px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+  }
+
+  .entry-pct{
+    font-size:11px;
+    color:var(--gold);
+    margin-left:6px;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+  }
+
+  /* section-wise breakdown bars */
+  .breakdown-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:12px;
+  }
+  .breakdown-label{
+    width:76px;
+    flex-shrink:0;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .breakdown-bar-wrap{
+    flex:1;
+    height:8px;
+    border-radius:6px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .breakdown-bar{
+    height:100%;
+    border-radius:6px;
+    background:linear-gradient(90deg,var(--green),var(--gold-bright));
+    transition:width .3s ease;
+  }
+  .breakdown-val{
+    width:38px;
+    text-align:right;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    font-weight:600;
+    color:var(--green-deep);
+  }
+  .breakdown-row.overall{
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px dashed var(--line);
+  }
+  .breakdown-row.overall .breakdown-label{
+    font-weight:700;
+    color:var(--green-deep);
+  }
+  .breakdown-row.overall .breakdown-val{
+    font-size:14px;
+  }
 </style>
 </head>
 <body>
@@ -697,6 +842,8 @@
         <circle class="rung-circle goal" id="note7" cx="320" cy="20" r="10"></circle>
       </svg>
     </div>
+
+    <div class="today-pct-line">இன்றைய Completion: <b id="todayPctVal">0%</b></div>
   </div>
 
   <div class="tabs">
@@ -819,7 +966,43 @@
     </div>
 
     <div class="card">
-      <h3>📈 வார படிப்பு போக்கு <span style="font-size:11px;font-weight:500;color:var(--ink-soft)">(Weekly Study Trend)</span></h3>
+      <h3>📊 இன்றைய பிரிவு வாரியாக <span class="sub-inline">(Today's Section-wise Breakdown)</span></h3>
+      <div id="todayBreakdown"></div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Overall Completion %
+        <span class="sub-inline">Study · Habits · Sleep · Win — ஒவ்வொண்ணும் 25%</span>
+      </h3>
+      <div class="report-stats" style="margin-top:12px;">
+        <div class="stat-box">
+          <div class="n" id="statWeekPct">0%</div>
+          <div class="l">இந்த வாரம்</div>
+        </div>
+        <div class="stat-box">
+          <div class="n" id="statMonthPct">0%</div>
+          <div class="l">இந்த மாதம்</div>
+        </div>
+      </div>
+
+      <div class="sub" style="margin-top:16px;">Custom Date Range</div>
+      <div class="custom-range">
+        <input type="date" id="rangeFrom">
+        <span>→</span>
+        <input type="date" id="rangeTo">
+      </div>
+      <button class="calc-btn" onclick="calcCustomRange()">Calculate</button>
+      <div class="custom-range-result" id="rangeResult"></div>
+    </div>
+
+    <div class="card">
+      <h3>📈 வார போக்கு <span style="font-size:11px;font-weight:500;color:var(--ink-soft)">(Weekly Trend)</span></h3>
+      <div class="trend-tabs" id="trendTabs">
+        <button class="trend-tab active" data-metric="study" onclick="switchTrendMetric('study')">📖 Study</button>
+        <button class="trend-tab" data-metric="habits" onclick="switchTrendMetric('habits')">✅ Habits</button>
+        <button class="trend-tab" data-metric="sleep" onclick="switchTrendMetric('sleep')">🌙 Sleep</button>
+        <button class="trend-tab" data-metric="win" onclick="switchTrendMetric('win')">🏆 Win</button>
+      </div>
       <div class="chart" id="trendChart"></div>
     </div>
 
@@ -964,18 +1147,38 @@ function computeBestStreak(history){
   return best;
 }
 
-function renderTrendChart(history){
+let currentTrendMetric = 'study';
+
+function getMetricValue(entry, metric){
+  if(!entry) return 0;
+  if(metric === 'study') return Number(entry.study) || 0;
+  const scores = calcSectionScores(entry);
+  return scores[metric] || 0;
+}
+
+function switchTrendMetric(metric){
+  currentTrendMetric = metric;
+  document.querySelectorAll('.trend-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.metric === metric);
+  });
+  renderTrendChart(loadHistory(), metric);
+}
+
+function renderTrendChart(history, metric){
+  metric = metric || currentTrendMetric;
   const settings = loadSettings();
-  const target = Number(settings.studyTarget) || 3;
+  const target = metric === 'study' ? (Number(settings.studyTarget) || 3) : 100;
+
   const days = [];
   for(let i = 6; i >= 0; i--){
     const d = new Date();
     d.setDate(d.getDate() - i);
     const key = todayKey(d);
-    const val = (history[key] && Number(history[key].study)) || 0;
+    const val = getMetricValue(history[key], metric);
     days.push({ key, val, label: ["ஞா","தி","செ","பு","வி","வெ","ச"][d.getDay()] });
   }
-  const maxVal = Math.max(target, ...days.map(x => x.val), 1);
+
+  const maxVal = metric === 'study' ? Math.max(target, ...days.map(x => x.val), 1) : 100;
   const chart = document.getElementById('trendChart');
   chart.innerHTML = days.map(d => `
     <div class="bar-col">
@@ -1027,6 +1230,120 @@ function toggle(key){
   recalc();
 }
 
+function calcSectionScores(entry){
+  if(!entry) return { study:0, habits:0, sleep:0, win:0, overall:0 };
+
+  const settings = loadSettings();
+  const target = Number(settings.studyTarget) || 3;
+
+  const study = Math.round(Math.min(100, ((Number(entry.study) || 0) / target) * 100));
+
+  const habitsDone = [entry.wellbeing, entry.fitness, entry.sunlight].filter(Boolean).length;
+  const habits = Math.round((habitsDone / 3) * 100);
+
+  const sleep = entry.sleep ? 100 : 0;
+  const win = (entry.win && entry.win.trim()) ? 100 : 0;
+
+  const overall = Math.round((study + habits + sleep + win) / 4);
+
+  return { study, habits, sleep, win, overall };
+}
+
+function calcDayPercent(entry){
+  return calcSectionScores(entry).overall;
+}
+
+function calcRangeBreakdown(history, startKey, endKey){
+  const sums = { study:0, habits:0, sleep:0, win:0, overall:0 };
+  let count = 0;
+  let d = new Date(startKey + 'T00:00:00');
+  const end = new Date(endKey + 'T00:00:00');
+  if(isNaN(d) || isNaN(end) || d > end) return sums;
+
+  while(d <= end){
+    const key = todayKey(d);
+    const s = calcSectionScores(history[key]);
+    sums.study += s.study;
+    sums.habits += s.habits;
+    sums.sleep += s.sleep;
+    sums.win += s.win;
+    sums.overall += s.overall;
+    count++;
+    d.setDate(d.getDate() + 1);
+  }
+
+  if(count){
+    sums.study = Math.round(sums.study / count);
+    sums.habits = Math.round(sums.habits / count);
+    sums.sleep = Math.round(sums.sleep / count);
+    sums.win = Math.round(sums.win / count);
+    sums.overall = Math.round(sums.overall / count);
+  }
+  return sums;
+}
+
+function calcRangePercent(history, startKey, endKey){
+  return calcRangeBreakdown(history, startKey, endKey).overall;
+}
+
+function breakdownRowsHTML(scores){
+  const rows = [
+    ['📖 Study', scores.study],
+    ['✅ Habits', scores.habits],
+    ['🌙 Sleep', scores.sleep],
+    ['🏆 Win', scores.win]
+  ];
+  let html = rows.map(([label, val]) => `
+    <div class="breakdown-row">
+      <div class="breakdown-label">${label}</div>
+      <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:${val}%"></div></div>
+      <div class="breakdown-val">${val}%</div>
+    </div>`).join('');
+  html += `
+    <div class="breakdown-row overall">
+      <div class="breakdown-label">🎯 Overall</div>
+      <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:${scores.overall}%"></div></div>
+      <div class="breakdown-val">${scores.overall}%</div>
+    </div>`;
+  return html;
+}
+
+function renderTodayBreakdown(){
+  const el = document.getElementById('todayBreakdown');
+  if(el) el.innerHTML = breakdownRowsHTML(calcSectionScores(state));
+}
+
+function updateOverallPercents(history){
+  const today = new Date();
+
+  const weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - 6);
+  document.getElementById('statWeekPct').innerText = calcRangeBreakdown(history, todayKey(weekStart), todayKey(today)).overall + '%';
+
+  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  document.getElementById('statMonthPct').innerText = calcRangeBreakdown(history, todayKey(monthStart), todayKey(today)).overall + '%';
+}
+
+function calcCustomRange(){
+  const from = document.getElementById('rangeFrom').value;
+  const to = document.getElementById('rangeTo').value;
+  const result = document.getElementById('rangeResult');
+
+  if(!from || !to){
+    result.innerHTML = '<div class="sub" style="text-align:center;">இரண்டு தேதிகளையும் select பண்ணுங்க</div>';
+    return;
+  }
+  if(from > to){
+    result.innerHTML = '<div class="sub" style="text-align:center;color:var(--terracotta);">From date, To date-க்கு முன்னாடி இருக்கணும்</div>';
+    return;
+  }
+
+  const breakdown = calcRangeBreakdown(loadHistory(), from, to);
+  result.innerHTML =
+    '<div class="sub" style="text-align:center;margin-bottom:2px;">' + formatDateLabel(from) + ' → ' + formatDateLabel(to) + '</div>' +
+    breakdownRowsHTML(breakdown);
+}
+
 function recalc(){
   state.sleep = document.getElementById('sleep').value;
   state.win = document.getElementById('win').value;
@@ -1046,6 +1363,9 @@ function recalc(){
 
   const allDone = flags.every(Boolean);
   document.getElementById('note7').classList.toggle('done', allDone);
+
+  document.getElementById('todayPctVal').innerText = calcDayPercent(state) + '%';
+  renderTodayBreakdown();
 }
 
 function saveDay(){
@@ -1204,6 +1524,8 @@ function renderReport(historyArg){
   document.getElementById('statBestStreak').innerText = computeBestStreak(history);
 
   renderTrendChart(history);
+  updateOverallPercents(history);
+  renderTodayBreakdown();
 
   const list = document.getElementById('entriesList');
   if(!keys.length){
@@ -1218,7 +1540,7 @@ function renderReport(historyArg){
     return `
       <div class="entry">
         <div class="entry-top">
-          <div class="entry-date">${formatDateLabel(k)}</div>
+          <div class="entry-date">${formatDateLabel(k)} <span class="entry-pct">${calcDayPercent(e)}%</span></div>
           <div class="entry-actions">
             <button onclick="editEntry('${k}')" title="Edit">✏️</button>
             <button onclick="deleteEntry('${k}')" title="Delete">🗑️</button>
@@ -1275,6 +1597,13 @@ function init(){
   const history = loadHistory();
 
   document.getElementById('todayDate').innerText = new Date().toLocaleDateString('ta-IN', { day:'numeric', month:'short' });
+
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 6);
+  document.getElementById('rangeFrom').value = todayKey(weekAgo);
+  document.getElementById('rangeTo').value = todayKey();
+  document.getElementById('rangeFrom').max = todayKey();
+  document.getElementById('rangeTo').max = todayKey();
 
   renderQuote();
   renderExamCountdown();
